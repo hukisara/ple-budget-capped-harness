@@ -1,0 +1,22 @@
+{
+ "FULL": {
+  "base": 1,
+  "v2": 1
+ },
+ "HARD_CONSTRAINT": {
+  "base": 7,
+  "v2": 5
+ },
+ "COVERAGE": {
+  "base": 2,
+  "v2": 2
+ },
+ "INVALID_DELIVERABLE": {
+  "base": 0,
+  "v2": 2
+ },
+ "UNATTRIBUTED": {
+  "base": 2,
+  "v2": 2
+ }
+}

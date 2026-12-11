@@ -1,0 +1,19 @@
+part1_words_all: 1544
+part1_words_excluding_placeholders: 1544
+placeholders_[[ ]]: 0
+figures_total: 3
+figures_placeholder: 0
+tables: 5
+headings: ['Title', '1. Summary', '2. The task, the arms and the setup', '3. Failure analysis', "4. Engineering reasoning: one task against the engineer's procedure", '5. Efficiency', '6. Reliability of the gains', '7. Models', '8. Reproducibility', '9. What did not work, and limits']
+sentences: 77
+sent_len_median: 15
+sent_len_gt35: 3
+sent_len_gt40: 0
+ai_tells: {'em_dash': 0, 'not_x_but_y': 0, 'we_do_not_claim': 0, 'bold_runs': 7, 'bracket_hedge': 3, 'buzz': 0}
+has_40char_sha_literal: False
+has_project_links_mention: False
+headline_in_first_150_words: True
+mentions_licensed_engineer: True
+mentions_plateau: True
+cross_model_results_present: True
+audience_statement: False

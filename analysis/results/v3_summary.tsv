@@ -1,0 +1,4 @@
+cfg	task	score	status	seconds	in	cache	out	est_yen
+v3	division-26-specifications	0.125914	ok	494	3083371	2584800	49353	237
+v3	roof-deck-design	0.2	ok	1016	5080517	4259176	135459	464
+v3	frame-extension-method	0.3049	ok	834	3981567	3276398	102448	371
