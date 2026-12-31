@@ -93,7 +93,7 @@ Both tasks were picked because v2 looked best on them, so the first run was bias
 On six checks-graded tasks, gemini-3.5-flash-lite scored 0.093 against 0.231 for gemini-3.8-flash with v2 (lower on all six). Both are one model family; the declared target model is untested.
 
 ## 8. Reproducibility
-To reproduce a row: `kit check`, then `eval/run.py` on the harness directory with `--tasks <id>` . The harness is at the repository root; per-run tables are in `analysis/results/`; figure and statistics scripts are in `analysis/`. Differences from the official environment: patched network-policy sidecar, local judge setup (unused here), price-based cost. The `kit check` result on the final commit and the state of `artifacts/` (21 of 29 dev tasks usable, 2 empty, 6 not committed) are given in the Kaggle Writeup and in the root README.
+To reproduce a row: `kit check`, then `eval/run.py` on the harness directory with `--tasks <id>` . The harness is at the repository root; per-run tables are in `analysis/results/`; figure and statistics scripts are in `analysis/`. Differences from the official environment: patched network-policy sidecar, local judge setup (unused here), price-based cost. The `kit check` result on the final commit and the state of `artifacts/` (22 of 29 dev tasks usable, 2 empty, 5 not committed) are given in the Kaggle Writeup and in the root README.
 
 ## 9. What did not work, and limits
 - The independent verifier: removing it together with adding A to D cut cost by 68%; the score change was not resolvable, and the two changes were not separated.
