@@ -17,3 +17,4 @@ env:
   H_DOCS: "1"
   H_LEAN_CHECK: "1"
   H_ROBUST: "1"
+  H_COVERAGE: "1"

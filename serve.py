@@ -31,6 +31,7 @@ TIME_CAP_MIN = int(os.environ.get("H_TIME_CAP_MIN", "0") or 0)
 FILEGATE, DOCS, LEAN_CHECK = FLAG("H_FILEGATE", "0"), FLAG("H_DOCS", "0"), FLAG("H_LEAN_CHECK", "0")
 GATE_ROUNDS = 2
 ROBUST = FLAG("H_ROBUST", "0")  # survive model failures, force early writes and a wrap-up with tools
+COVERAGE = FLAG("H_COVERAGE", "0")  # list and report every required check before concluding
 PATH_RE = re.compile(r"(?<![\w.:/-])(/(?:[\w.\-]+/)+[\w.\-]+\.[A-Za-z0-9]{1,6})(?![\w/])")
 
 GUIDE_TEXT = """
@@ -72,6 +73,13 @@ LEAN_TEXT = """
 Self-checking budget: do one concise final check only (every deliverable exists at the required path and is non-empty, \
 hard constraints and units are satisfied, no placeholders). Do not loop on re-verification or re-derive results you \
 have already cross-checked once; spend the remaining effort on completing the deliverables."""
+
+COVERAGE_TEXT = """
+
+Coverage: when the task asks for a review, a compliance decision or a study, first list every screen or check that the \
+governing documents require, not only those the request itself raises, and include what other project records add to \
+the quantities being checked. Report a result for each one, or say why it does not apply, before the overall \
+conclusion."""
 
 READ_ONLY = {"bash", "read_file", "mcp_find"}
 
@@ -158,7 +166,7 @@ async def _solve(session):
     session.final_message = ""
     tr({"role": "plan", "text": plan[:4000]})
   extra = ("\n\n## Plan from the planner (correct it where files show it is wrong)\n" + plan) if plan else ""
-  sysx = (GUIDE_TEXT if GUIDE else "") + (DOCS_TEXT if DOCS else "") + (LEAN_TEXT if LEAN_CHECK else "")
+  sysx = (GUIDE_TEXT if GUIDE else "") + (DOCS_TEXT if DOCS else "") + (LEAN_TEXT if LEAN_CHECK else "") + (COVERAGE_TEXT if COVERAGE else "")
   w = limit(make(session, "work", sysx, extra), CHECK_SHARE)
   if ROBUST:
     w.watch = await robust.Watch.start(session, task)
