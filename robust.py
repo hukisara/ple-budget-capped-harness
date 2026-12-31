@@ -11,6 +11,7 @@ import asyncio
 import os
 import re
 import shlex
+import sys
 
 import agent_core
 import taskbridge
@@ -40,6 +41,12 @@ def named_paths(task):
     if "/" in p or p.rsplit(".", 1)[1] in ("md", "docx", "xlsx", "pdf", "ifc"):
       found.append(p)
   return sorted(set(found))[:40]
+
+
+async def say(session, text):
+  """Log to the evaluator and to stderr (stderr lines show up in run logs)."""
+  print("harness: " + text, file=sys.stderr, flush=True)
+  await session.log("harness: " + text)
 
 
 class Watch:
@@ -86,7 +93,7 @@ class Watch:
           code = ("import docx,sys; d=docx.Document(); "
                   "[d.add_paragraph(l) for l in open('/tmp/h_fallback.txt').read().splitlines()]; d.save(sys.argv[1])")
           await session.exec(f"python3 -c {shlex.quote(code)} {shlex.quote(p)}", timeout_sec=60)
-        await session.log(f"harness: wrote a fallback draft to {p}")
+        await say(session, f"wrote a fallback draft ({p.rsplit('.', 1)[1]})")
       except taskbridge.Cancelled:
         raise
       except Exception as e:
@@ -125,7 +132,7 @@ class Robust:
       if await self.watch.nothing_written():
         note = CHECKPOINT
     if note:
-      await self.session.log("harness: " + ("wrap-up" if note is WRAP else "checkpoint") + " nudge")
+      await say(self.session, ("wrap-up" if note is WRAP else "checkpoint") + " nudge")
       self.messages.append({"role": "user", "content": note})
 
   async def finish(self, why):
@@ -145,7 +152,7 @@ async def survive(agent, fresh):
     except taskbridge.Cancelled:
       raise
     except Exception as e:
-      await agent.session.log(f"harness: work failed ({type(e).__name__}: {e})"[:600])
+      await say(agent.session, f"work failed ({type(e).__name__}: {e})"[:300])
       left = agent.session.time_left()
       wait = WAITS[attempt] if attempt < len(WAITS) else None
       if wait is None or spent + wait > RETRY_BUDGET or (left is not None and left - wait < agent.finish_margin):
