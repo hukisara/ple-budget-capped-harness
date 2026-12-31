@@ -332,16 +332,16 @@
       "skipped": []
     },
     "eor-review-corrections": {
-      "run": "ple-plan-verify-guided-20261231-011446",
-      "trial": "eor-review-corrections__rhx7i37",
-      "ended": "harness: NonZeroAgentExitCodeError",
-      "reward": 0.047451,
+      "run": "ple-plan-verify-guided-20261231-081052",
+      "trial": "eor-review-corrections__N4MMFbc",
+      "ended": "ok",
+      "reward": 0.066667,
       "tree": null,
       "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
-        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "5bae798d3129bd85400f556ec929220f6e3b5451"
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "fab5f185b9f51a6c45935f29427e5dfcd92884cd"
       },
-      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
+      "final_message": "c02d652cc15d63b6d165a18d2653fb0f8be79073",
       "deleted": [],
       "skipped": []
     }
