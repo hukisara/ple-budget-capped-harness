@@ -197,6 +197,11 @@ async def _solve(session):
       await session.log(f"harness: gate round failed: {e!r}"[:600])
       break
   if ROBUST:
+    keep = session.final_message
+    notes = await w.watch.submit_programs(w)
+    session.final_message = keep
+    if notes:
+      summary = session.final_message = "\n".join([summary or keep or "", *notes]).strip()
     await w.watch.fallback(session, summary or session.final_message or plan)
   for i in range(FIX_ROUNDS if VERIFY else 0):
     if not time_for(until(CHECK_SHARE / 2)):

@@ -105,22 +105,26 @@ async def evaluate(url, workdir, instruction, timeout):
     await ws.send(json.dumps({"type": "result", "id": m["id"], **reply}))
 
 
-def run(script, robust, timeout=600, turns="12"):
+def run(script, robust, timeout=600, turns="12", task="Write your report to output/report.md.", files={},
+        out="output/report.md", extra_env={}):
   work = pathlib.Path(tempfile.mkdtemp())
+  for name, text in files.items():
+    (work / name).parent.mkdir(parents=True, exist_ok=True)
+    (work / name).write_text(text)
   server, serve_port = mock_model(script), port()
   env = {**os.environ, "PORT": str(serve_port), "MODEL_BASE_URL": f"http://127.0.0.1:{server.server_port}/v1",
          "MODEL_API_KEY": "x", "MODEL_NAME": "mock", "H_ROBUST": robust, "H_MAX_TURNS": turns, "H_PLAN": "1",
          "H_VERIFY": "0", "H_FILEGATE": "0", "H_WAIT_SCALE": "0.001", "H_TRACE_DIR": str(work / ".trace"),
-         "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost"}
+         "H_SCRATCH_DIRS": str(work), "NO_PROXY": "127.0.0.1,localhost", "no_proxy": "127.0.0.1,localhost", **extra_env}
   proc = subprocess.Popen([sys.executable, str(ROOT / "serve.py")], env=env, stdout=subprocess.DEVNULL,
                           stderr=(work / ".serve.log").open("w"))
   try:
     end = asyncio.run(evaluate(f"ws://127.0.0.1:{serve_port}", work,
-                               "Write your report to output/report.md.", timeout))
+                               task, timeout))
   finally:
     proc.kill()
     server.shutdown()
-  report = work / "output" / "report.md"
+  report = work / out
   return end, report.read_text() if report.exists() else None
 
 
@@ -161,6 +165,40 @@ def outage(n, req):
   return say("done")
 
 
+STUB = "raise NotImplementedError('stub')\n"
+
+
+def program(mode):
+  """A model that never saves the requested program itself."""
+  def script(n, req):
+    if is_planner(req):
+      return say("plan")
+    scratch = any("now holds" in str(m.get("content")) for m in req["messages"] if m["role"] == "tool")
+    if saw(req, "Final submission:") and req.get("tool_choice") == "none":
+      return say({"code": "Here:\n```python\nprint('from model')\n```", "prose": "I already delivered it.",
+                  "broken": "```python\ndef (:\n```"}[mode if mode != "dead" else "prose"])
+    if mode in ("prose", "dead", "broken") and not scratch:
+      return call("write_file", path="work/route.py", content="print('from scratch')\n")
+    if mode == "dead":
+      return None
+    return say("I have delivered output/solution.py")
+  return script
+
+
+PROGRAMS = [  # name, mode, task, existing files, output, expected first line with H_ROBUST=1
+    ("stub left, model supplies code", "code", "Write output/solution.py.", {"output/solution.py": STUB},
+     "output/solution.py", "print('from model')"),
+    ("no file, scratch script exists", "prose", "Write output/solution.py.", {}, "output/solution.py",
+     "print('from scratch')"),
+    ("endpoint dies, scratch exists", "dead", "Write output/solution.py.", {"output/solution.py": STUB},
+     "output/solution.py", "print('from scratch')"),
+    ("broken code is not saved", "broken", "Write output/solution.py.", {}, "output/solution.py",
+     "print('from scratch')"),
+    ("input script is left alone", "code", "Check with tools/check.py.", {"tools/check.py": "print('input')\n"},
+     "tools/check.py", "print('input')"),
+]
+
+
 if __name__ == "__main__":
   failed = 0
   cases = [("crash after a write", crash_after_write), ("model never writes", never_writes),
@@ -171,5 +209,16 @@ if __name__ == "__main__":
       print(f"{name:32} H_ROBUST={robust} end={end['type']:5} report={None if report is None else report.split(chr(10))[0]!r}")
       if robust == "1" and not (end["type"] == "done" and report):
         failed += 1
+  for name, mode, task, files, out, want in PROGRAMS:
+    for robust in ("0", "1"):
+      end, text = run(program(mode), robust, task=task, files=files, out=out)
+      first = None if text is None else text.split(chr(10))[0]
+      print(f"{name:32} H_ROBUST={robust} end={end['type']:5} file={first!r}")
+      if robust == "1" and not (end["type"] == "done" and first == want):
+        failed += 1
+  # disk low (threshold set above any real free space): the model is told to save before it does anything else
+  end, text = run(never_writes, "1", turns="40", extra_env={"H_MIN_FREE_MB": "900000000"})
+  print(f"{'low disk':32} H_ROBUST=1 end={end['type']:5} file={text!r}")
+  failed += not (end["type"] == "done" and text == "first version")
   print("FAILED" if failed else "OK", failed)
   sys.exit(1 if failed else 0)

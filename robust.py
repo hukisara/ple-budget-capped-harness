@@ -3,9 +3,10 @@
 
 Generic mechanisms only, nothing task-specific:
   * a checkpoint nudge when no requested output file has been written yet,
-  * one wrap-up nudge, with tools still enabled, before the turn or time budget ends,
+  * one wrap-up nudge, with tools still enabled, before the turn or time budget ends or when the disk runs low,
   * waiting and retrying after the model endpoint fails, then restarting from the files on disk,
-  * a last-resort text deliverable when a requested report was never written.
+  * a last-resort text deliverable when a requested report was never written,
+  * a last-resort program when a requested .py output is still missing or still the stub it started as.
 """
 import asyncio
 import os
@@ -30,8 +31,19 @@ CHECKPOINT = ("Checkpoint: none of the output files named in the task has been c
 WRAP = ("Your budget is nearly used up. Stop exploring. Make sure every deliverable exists at the required path with "
         "your best current content (write it now if it does not), then answer with your summary.")
 HONEST = " Report only files you actually wrote; say plainly what is missing."
+SUBMIT = ("Final submission: {p} has not been written. Reply with only the complete content of {p} in one ```python "
+          "code block. It must run as it is. Use the best approach you have, even if it is not finished.")
+SAVED = "Note: {p} was saved by the harness at the end of the run ({how}); it has not been run or verified."
+OUTPUT_DIR = re.compile(r"(^|/)(outputs?|deliverables?)/")
+CODE = re.compile(r"```(?:python|py)?[ \t]*\n(.*?)```", re.S)
+SCRATCH = os.environ.get("H_SCRATCH_DIRS", "/tmp /app /root")
 AGAIN = ("The model service was interrupted. Check which deliverables already exist, then finish them; save files "
          "before doing anything long.")
+
+
+MIN_FREE_MB = int(os.environ.get("H_MIN_FREE_MB", "1000") or 0)  # below this, wrap up while files can still be saved
+DISK = (" Disk space is nearly full: do not create large files, delete large temporary files you created, and save "
+        "the deliverables first.")
 
 
 def named_paths(task):
@@ -59,6 +71,8 @@ class Watch:
   async def start(cls, session, task):
     self = cls(session, named_paths(task))
     self.before = await self.state()
+    if any(p.endswith(".py") for p in self.paths):
+      await self.run("touch /tmp/.h_start")  # scratch programs written after this point can be promoted
     return self
 
   async def state(self):
@@ -72,6 +86,68 @@ class Watch:
     except Exception:  # best effort
       return {}
     return dict(zip(self.paths, str(r.get("output", "")).split("\n")))
+
+  async def run(self, cmd):
+    try:
+      return await self.session.exec(cmd, timeout_sec=30)
+    except taskbridge.Cancelled:
+      raise
+    except Exception:  # best effort
+      return {}
+
+  async def disk_low(self):
+    if not MIN_FREE_MB:
+      return False
+    out = str((await self.run("df -Pk . | tail -n 1")).get("output", "")).split()
+    return len(out) > 3 and out[3].isdigit() and int(out[3]) < MIN_FREE_MB * 1024
+
+  async def stale_programs(self):
+    """Requested .py outputs that are missing, or unchanged inside an output folder (a stub nobody replaced)."""
+    now = await self.state()
+    return [p for p, st in now.items() if p.endswith(".py") and st == self.before.get(p)
+            and (st == "-" or OUTPUT_DIR.search(p))]
+
+  async def save_program(self, source, target):
+    """Put the program at `source` in place of `target` if it is valid Python."""
+    check = (f"python3 -c 'import sys; compile(open(sys.argv[1]).read(), sys.argv[1], \"exec\")' {shlex.quote(source)} "
+             f"&& mkdir -p -- \"$(dirname -- {shlex.quote(target)})\" && cp -- {shlex.quote(source)} {shlex.quote(target)}")
+    return (await self.run(check)).get("exit_code") == 0
+
+  async def submit_programs(self, agent):
+    """For each stale .py output: ask the model for its content once; failing that, promote the newest scratch script.
+    Returns notes for the final message."""
+    notes = []
+    for p in await self.stale_programs():
+      how = None
+      left = self.session.time_left()
+      if agent.messages and (left is None or left > 60):
+        keep = len(agent.messages)
+        agent.messages.append({"role": "user", "content": SUBMIT.format(p=p)})
+        try:
+          reply = await agent.complete(tool_choice="none", reserve=0 if left is None else 20, head="")
+          blocks = [b for b in CODE.findall(reply.text or "") if b.strip()]
+          if blocks:
+            await self.session.write_file("/tmp/h_submit.py", max(blocks, key=len))
+            if await self.save_program("/tmp/h_submit.py", p):
+              how = "program requested from the model"
+        except taskbridge.Cancelled:
+          raise
+        except Exception as e:  # the service may be down: fall through to the scratch scripts
+          await self.session.log(f"harness: final submission for {p} failed: {e!r}"[:300])
+          del agent.messages[keep:]
+      if how is None:
+        out = await self.run(
+            f"find {SCRATCH} -type f -name '*.py' -newer /tmp/.h_start -size +0 ! -name 'h_submit.py' "
+            "-printf '%T@ %p\\n' 2>/dev/null | sort -rn | head -8")
+        for line in str(out.get("output", "")).splitlines():
+          path = line.partition(" ")[2]
+          if path and not path.endswith(p.lstrip("./")) and await self.save_program(path, p):
+            how = "copy of the latest working script"
+            break
+      if how:
+        await say(self.session, f"saved a last-resort program ({how})")
+        notes.append(SAVED.format(p=p, how=how))
+    return notes
 
   async def nothing_written(self):
     now = await self.state()
@@ -124,7 +200,10 @@ class Robust:
     half = (self.max_turns and self.turns >= self.max_turns * CHECKPOINT_SHARE) or (
         spare is not None and (work - spare) >= work * CHECKPOINT_SHARE)
     note = None
-    if wrap and not self._wrapped:
+    if not self._wrapped and await self.watch.disk_low():
+      self._wrapped = self._checked = True
+      note = WRAP + DISK
+    elif wrap and not self._wrapped:
       self._wrapped = self._checked = True
       note = WRAP
     elif half and not self._checked:
@@ -132,7 +211,7 @@ class Robust:
       if await self.watch.nothing_written():
         note = CHECKPOINT
     if note:
-      await say(self.session, ("wrap-up" if note is WRAP else "checkpoint") + " nudge")
+      await say(self.session, ("checkpoint" if note is CHECKPOINT else "wrap-up" if note is WRAP else "low-disk wrap-up") + " nudge")
       self.messages.append({"role": "user", "content": note})
 
   async def finish(self, why):
