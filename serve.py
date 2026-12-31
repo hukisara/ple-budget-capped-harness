@@ -17,6 +17,7 @@ import time
 
 import agent_core
 import taskbridge
+import robust
 
 FLAG = lambda k, d="1": os.environ.get(k, d) not in ("0", "", "false", "no")
 PLAN, VERIFY, GUIDE = FLAG("H_PLAN"), FLAG("H_VERIFY"), FLAG("H_GUIDE")
@@ -29,6 +30,7 @@ TRACE_DIR = os.environ.get("H_TRACE_DIR", "/tmp/trace")
 TIME_CAP_MIN = int(os.environ.get("H_TIME_CAP_MIN", "0") or 0)
 FILEGATE, DOCS, LEAN_CHECK = FLAG("H_FILEGATE", "0"), FLAG("H_DOCS", "0"), FLAG("H_LEAN_CHECK", "0")
 GATE_ROUNDS = 2
+ROBUST = FLAG("H_ROBUST", "0")  # survive model failures, force early writes and a wrap-up with tools
 PATH_RE = re.compile(r"(?<![\w.:/-])(/(?:[\w.\-]+/)+[\w.\-]+\.[A-Za-z0-9]{1,6})(?![\w/])")
 
 GUIDE_TEXT = """
@@ -97,7 +99,7 @@ def tr(event):
     pass
 
 
-class Traced(agent_core.Agent):
+class Traced(robust.Robust, agent_core.Agent):
   async def run_tool(self, name, args):
     out = await super().run_tool(name, args)
     tr({"role": self.role, "tool": name, "args": json.dumps(args)[:300], "out": out[:300]})
@@ -114,6 +116,20 @@ def make(session, role, system_extra="", task_extra="", read_only=False):
 
 
 async def solve(session):
+  if not ROBUST:
+    return await _solve(session)
+  try:
+    out = await _solve(session)
+  except taskbridge.Cancelled:
+    raise
+  except Exception as e:  # deliverables on disk are graded; end with `done`, never a crash
+    await session.log(f"harness: recovered from {type(e).__name__}: {e}"[:600])
+    out = session.final_message
+  return out or session.final_message or (
+      "The run was interrupted before a summary could be written. Any files already saved are the deliverables.")
+
+
+async def _solve(session):
   total = session.time_left()
   until = lambda share: 0 if total is None else total * share
   def time_for(wrap):
@@ -133,6 +149,8 @@ async def solve(session):
   plan = ""
   if PLAN:
     p = limit(make(session, "plan", PLANNER, read_only=True), 1 - PLAN_SHARE)
+    if ROBUST and p.max_turns:
+      p.max_turns = min(p.max_turns, max(20, p.max_turns // 4))  # exploring must not use up a whole budget
     try:
       plan = await p.run()
     except Exception as e:  # planner is optional
@@ -142,7 +160,11 @@ async def solve(session):
   extra = ("\n\n## Plan from the planner (correct it where files show it is wrong)\n" + plan) if plan else ""
   sysx = (GUIDE_TEXT if GUIDE else "") + (DOCS_TEXT if DOCS else "") + (LEAN_TEXT if LEAN_CHECK else "")
   w = limit(make(session, "work", sysx, extra), CHECK_SHARE)
-  summary = await w.run()
+  if ROBUST:
+    w.watch = await robust.Watch.start(session, task)
+    summary = await robust.survive(w, lambda: limit(make(session, "work", sysx, extra), CHECK_SHARE))
+  else:
+    summary = await w.run()
   tr({"role": "work", "summary": summary[:3000]})
   for i in range(GATE_ROUNDS if FILEGATE else 0):
     if not time_for(240):
@@ -154,9 +176,20 @@ async def solve(session):
     w.finish_margin = max(180, int(until(0.03)))
     if w.max_turns:
       w.turns = max(0, w.max_turns - 10)  # the gate always gets a few turns
-    summary = await w.run(resume="Before finishing: these paths named in the task are missing or empty in the container: "
+    step = w.run(resume="Before finishing: these paths named in the task are missing or empty in the container: "
                           + ", ".join(bad) + ". If any is a required deliverable, create it now (a complete, compliant "
-                          "version first), otherwise reply that it is not a deliverable. Then give your summary.") or summary
+                          "version first), otherwise reply that it is not a deliverable. Then give your summary.")
+    try:
+      summary = await step or summary
+    except taskbridge.Cancelled:
+      raise
+    except Exception as e:
+      if not ROBUST:
+        raise
+      await session.log(f"harness: gate round failed: {e!r}"[:600])
+      break
+  if ROBUST:
+    await w.watch.fallback(session, summary or session.final_message or plan)
   for i in range(FIX_ROUNDS if VERIFY else 0):
     if not time_for(until(CHECK_SHARE / 2)):
       break

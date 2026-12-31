@@ -1,0 +1,162 @@
+# Copyright 2026. Licensed under the Apache License, Version 2.0.
+"""Keeps deliverables on disk when a run goes wrong (switched on by H_ROBUST=1).
+
+Generic mechanisms only, nothing task-specific:
+  * a checkpoint nudge when no requested output file has been written yet,
+  * one wrap-up nudge, with tools still enabled, before the turn or time budget ends,
+  * waiting and retrying after the model endpoint fails, then restarting from the files on disk,
+  * a last-resort text deliverable when a requested report was never written.
+"""
+import asyncio
+import os
+import re
+import shlex
+
+import agent_core
+import taskbridge
+
+SCALE = float(os.environ.get("H_WAIT_SCALE", "1") or 1)  # tests shorten every wait with this
+agent_core.RETRY_WAITS = tuple(w * SCALE for w in agent_core.RETRY_WAITS)
+WAITS = tuple(w * SCALE for w in (30, 120, 300, 600))  # after agent_core's own retries have been used up
+RETRY_BUDGET = int(os.environ.get("H_RETRY_BUDGET_SEC", "1800") or 0)
+CHECKPOINT_SHARE, WRAP_SHARE, WRAP_TURNS, WRAP_SEC = 0.4, 0.1, 8, 300
+EXT = r"(?:md|txt|docx|xlsx|csv|json|pdf|ifc|dxf|zip|py|inp)"
+# absolute, ./relative and dir/relative paths with a deliverable-like extension
+NAMED = re.compile(r"(?<![\w.:/-])((?:/|\./)?(?:[\w\-.]+/)*[\w\-.]+\." + EXT + r")(?![\w/])")
+
+CHECKPOINT = ("Checkpoint: none of the output files named in the task has been created or changed yet. Save a first "
+              "complete, valid version of every deliverable now, even a rough one, then keep improving it.")
+WRAP = ("Your budget is nearly used up. Stop exploring. Make sure every deliverable exists at the required path with "
+        "your best current content (write it now if it does not), then answer with your summary.")
+HONEST = " Report only files you actually wrote; say plainly what is missing."
+AGAIN = ("The model service was interrupted. Check which deliverables already exist, then finish them; save files "
+         "before doing anything long.")
+
+
+def named_paths(task):
+  found = []
+  for p in NAMED.findall(task):
+    # a bare file name is taken only for document types, which tasks usually ask to be produced
+    if "/" in p or p.rsplit(".", 1)[1] in ("md", "docx", "xlsx", "pdf", "ifc"):
+      found.append(p)
+  return sorted(set(found))[:40]
+
+
+class Watch:
+  """Remembers what the named files looked like at the start, to tell whether any output was written."""
+
+  def __init__(self, session, paths):
+    self.session, self.paths, self.before = session, paths, {}
+
+  @classmethod
+  async def start(cls, session, task):
+    self = cls(session, named_paths(task))
+    self.before = await self.state()
+    return self
+
+  async def state(self):
+    if not self.paths:
+      return {}
+    cmd = "; ".join(f"stat -c '%s %Y' -- {shlex.quote(p)} 2>/dev/null || echo -" for p in self.paths)
+    try:
+      r = await self.session.exec(cmd, timeout_sec=20)
+    except taskbridge.Cancelled:
+      raise
+    except Exception:  # best effort
+      return {}
+    return dict(zip(self.paths, str(r.get("output", "")).split("\n")))
+
+  async def nothing_written(self):
+    now = await self.state()
+    return bool(now) and now == self.before
+
+  async def fallback(self, session, text):
+    """Write `text` into requested report files that never appeared (a partial report beats none)."""
+    now = await self.state()
+    for p, st in now.items():
+      ext = p.rsplit(".", 1)[1]
+      if st != "-" or self.before.get(p) != "-" or ext not in ("md", "txt", "docx") or not (text or "").strip():
+        continue
+      body = "DRAFT (the run ended before this document was finished)\n\n" + text
+      try:
+        if ext in ("md", "txt"):
+          await session.write_file(p, body)
+        else:
+          await session.write_file("/tmp/h_fallback.txt", body)
+          code = ("import docx,sys; d=docx.Document(); "
+                  "[d.add_paragraph(l) for l in open('/tmp/h_fallback.txt').read().splitlines()]; d.save(sys.argv[1])")
+          await session.exec(f"python3 -c {shlex.quote(code)} {shlex.quote(p)}", timeout_sec=60)
+        await session.log(f"harness: wrote a fallback draft to {p}")
+      except taskbridge.Cancelled:
+        raise
+      except Exception as e:
+        await session.log(f"harness: fallback for {p} failed: {e!r}"[:300])
+
+
+class Robust:
+  """Mixin for agent_core.Agent: the two nudges, and an honest wrap-up message."""
+
+  watch = None
+  _checked = _wrapped = False
+  _total = None
+
+  async def complete(self, tool_choice="auto", reserve=None, head=None):
+    if self.watch is not None and tool_choice == "auto" and self.messages and self.messages[-1]["role"] != "assistant":
+      await self._nudge()
+    return await super().complete(tool_choice, reserve, head)
+
+  async def _nudge(self):
+    left = self.session.time_left()
+    if self._total is None:
+      self._total = left
+    work = None if left is None else max(1.0, self._total - self.finish_margin)
+    spare = None if left is None else left - self.finish_margin
+    turns_left = self.max_turns - self.turns if self.max_turns else None
+    wrap = (turns_left is not None and turns_left <= min(WRAP_TURNS, self.max_turns // 4)) or (
+        spare is not None and spare <= min(max(WRAP_SEC, work * WRAP_SHARE), work / 2))
+    half = (self.max_turns and self.turns >= self.max_turns * CHECKPOINT_SHARE) or (
+        spare is not None and (work - spare) >= work * CHECKPOINT_SHARE)
+    note = None
+    if wrap and not self._wrapped:
+      self._wrapped = self._checked = True
+      note = WRAP
+    elif half and not self._checked:
+      self._checked = True
+      if await self.watch.nothing_written():
+        note = CHECKPOINT
+    if note:
+      await self.session.log("harness: " + ("wrap-up" if note is WRAP else "checkpoint") + " nudge")
+      self.messages.append({"role": "user", "content": note})
+
+  async def finish(self, why):
+    return await super().finish(why + HONEST if self.watch is not None else why)
+
+
+async def survive(agent, fresh):
+  """Run `agent`; when the model call fails for good, wait and go on instead of crashing."""
+  spent, resume = 0, False
+  for attempt in range(len(WAITS) + 1):
+    try:
+      if not resume:
+        return await agent.run()
+      if agent.messages[-1]["role"] == "user":
+        return await agent.loop()
+      return await agent.run(resume=AGAIN)
+    except taskbridge.Cancelled:
+      raise
+    except Exception as e:
+      await agent.session.log(f"harness: work failed ({type(e).__name__}: {e})"[:600])
+      left = agent.session.time_left()
+      wait = WAITS[attempt] if attempt < len(WAITS) else None
+      if wait is None or spent + wait > RETRY_BUDGET or (left is not None and left - wait < agent.finish_margin):
+        break
+      spent += wait
+      await asyncio.sleep(wait)
+      resume = bool(agent.messages)
+      if attempt:  # the same conversation failed twice: drop it and continue from the files on disk
+        watch, final = agent.watch, agent.session.final_message
+        agent = fresh()
+        agent.watch, agent.session.final_message = watch, final
+        agent.task_extra += "\n\n" + AGAIN
+        resume = False
+  return agent.session.final_message

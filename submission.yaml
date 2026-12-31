@@ -16,3 +16,4 @@ env:
   H_FILEGATE: "1"
   H_DOCS: "1"
   H_LEAN_CHECK: "1"
+  H_ROBUST: "1"
