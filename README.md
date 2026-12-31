@@ -26,14 +26,17 @@ On 12 checks-graded dev tasks (one trial each, gemini-3.8-flash), v2 scored 0.24
 
 | Path | Content |
 |---|---|
-| `submission.yaml`, `serve.py`, `agent_core.py`, `taskbridge.py`, `requirements.txt`, `LICENSE` | the harness (byte-identical to the files that produced `artifacts/`; `manifest.json` records their digest) |
+| `submission.yaml`, `serve.py`, `agent_core.py`, `taskbridge.py`, `requirements.txt`, `LICENSE` | the harness (code as run for `artifacts/`; `submission.yaml` changed model and caps afterwards) |
 | `artifacts/` | outputs of this harness on the dev tasks it was run on, exported by the kit's `eval/run.py` |
 | `analysis/` | per-run result tables, annotation labels, figure and statistics scripts (see `analysis/README.md`) |
 | `WRITEUP.md` | the Writeup text |
 
-## Status of `artifacts/`
+## How artifacts/ were generated
 
-The dev set has 29 tasks. This harness was run on 12 of them, all checks-graded: 10 have graded deliverables, 2 (the two data-hall routing tasks) contain no deliverable because the kit's submission stub was never replaced. The other 17 tasks (14 rubric-graded, 3 judge-graded) were not run because the model budget ended. `kit artifacts` therefore reports 10 usable, 2 empty and 17 missing tasks, and the server would refuse these artifacts as they stand.
+- 12 checks-graded tasks: this harness on `gemini-3.8-flash`, 80 turns / 120 min. 10 have graded deliverables; the two data-hall routing tasks hold none, because the kit's submission stub was never replaced.
+- The other 17 dev tasks have no folder here yet and count 0. `kit artifacts` reports this as warnings and accepts the commit.
+- `submission.yaml` now declares the Stage 2 target, `google-cloud/claude-opus-5-5`, with 200 turns / 300 min. **Neither this model nor these caps have been measured by us.** Every score in this repository comes from the models and caps named next to it.
+- `trajectory.json` files are not published: they are optional, never graded, and quote gated task files.
 
 ## Reproduce
 

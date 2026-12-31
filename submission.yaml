@@ -1,7 +1,7 @@
 name: ple-plan-verify-guided
-# 2026-12-09: 動作確認・コスト実測フェーズのみ安価な gemini-3.8-flash に切替。
-# 本提出用は google-cloud/claude-opus-5-5 に戻すこと(agent-harness/experiments.md 参照)。
-model_api: google-cloud/gemini-3.8-flash
+# Stage 2 target model. The committed artifacts/ were generated on gemini-3.8-flash at 80 turns / 120 min
+# (see README, "How artifacts/ were generated"). The competition page allows switching model_api after generation.
+model_api: google-cloud/claude-opus-5-5
 install: >-
   uv venv --python 3.12 /opt/harness/venv
   && uv pip install --python /opt/harness/venv/bin/python -r {src}/requirements.txt
@@ -11,8 +11,8 @@ env:
   H_VERIFY: "0"
   H_GUIDE: "1"
   H_FIX_ROUNDS: "0"
-  H_MAX_TURNS: "80"
-  H_TIME_CAP_MIN: "120"
+  H_MAX_TURNS: "200"
+  H_TIME_CAP_MIN: "300"
   H_FILEGATE: "1"
   H_DOCS: "1"
   H_LEAN_CHECK: "1"
