@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T01:14:22Z",
+  "created": "2026-12-31T04:04:36Z",
   "harness": {
     "name": "ple-plan-verify-guided",
     "model_api": "openai-compatible/gemini-3.5-flash-lite",
@@ -317,17 +317,31 @@
       "skipped": []
     },
     "fire-test-validation-memo": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "ple-plan-verify-guided-20261230-033343",
       "trial": "fire-test-validation-memo__eq8uLah",
       "ended": "ok",
       "reward": 0.442308,
       "tree": null,
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "app/files/generate_memo.py": "fabee240fd23fe598adcdb2f74eaed1dca078219",
         "app/files/output/CFDME-2025-041_E119_validation_memo.docx": "102066f70c124a53eb29b772d576594107b34ee4"
       },
       "final_message": "ef1f4ef8ea87522453b237581877f1499f88a983",
+      "deleted": [],
+      "skipped": []
+    },
+    "eor-review-corrections": {
+      "run": "ple-plan-verify-guided-20261231-011446",
+      "trial": "eor-review-corrections__rhx7i37",
+      "ended": "harness: NonZeroAgentExitCodeError",
+      "reward": 0.047451,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "5bae798d3129bd85400f556ec929220f6e3b5451"
+      },
+      "final_message": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
       "deleted": [],
       "skipped": []
     }
