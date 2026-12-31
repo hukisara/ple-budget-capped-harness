@@ -34,7 +34,8 @@ On 12 checks-graded dev tasks (one trial each, gemini-3.8-flash), v2 scored 0.24
 ## How artifacts/ were generated
 
 - 12 checks-graded tasks: this harness on `gemini-3.8-flash`, 80 turns / 120 min. 10 have graded deliverables; the two data-hall routing tasks hold none, because the kit's submission stub was never replaced.
-- The other 17 dev tasks have no folder here yet and count 0. `kit artifacts` reports this as warnings and accepts the commit.
+- 11 rubric or judged tasks: this harness on `gemini-3.5-flash-lite` (free tier), 40 turns / 45 min, imported from the run outputs with `kit artifacts --from`. Newest completed run per task, not the best.
+- The other 6 dev tasks have no folder here yet and count 0. `kit artifacts` reports this as warnings and accepts the commit.
 - `submission.yaml` now declares the Stage 2 target, `google-cloud/claude-opus-5-5`, with 200 turns / 300 min. **Neither this model nor these caps have been measured by us.** Every score in this repository comes from the models and caps named next to it.
 - `trajectory.json` files are not published: they are optional, never graded, and quote gated task files.
 
