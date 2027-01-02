@@ -1,7 +1,7 @@
 {
   "format": 1,
   "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
-  "created": "2026-12-31T04:04:36Z",
+  "created": "2027-01-02T13:40:15Z",
   "harness": {
     "name": "ple-plan-verify-guided",
     "model_api": "openai-compatible/gemini-3.5-flash-lite",
@@ -332,16 +332,30 @@
       "skipped": []
     },
     "eor-review-corrections": {
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "run": "ple-plan-verify-guided-20261231-081052",
       "trial": "eor-review-corrections__N4MMFbc",
       "ended": "ok",
       "reward": 0.066667,
       "tree": null,
-      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
       "files": {
         "filesystem/dc_structural__eor_revision__blind/output/submission.zip": "fab5f185b9f51a6c45935f29427e5dfcd92884cd"
       },
       "final_message": "c02d652cc15d63b6d165a18d2653fb0f8be79073",
+      "deleted": [],
+      "skipped": []
+    },
+    "les-mesh-resolution": {
+      "run": "ple-plan-verify-guided-20270101-081421",
+      "trial": "les-mesh-resolution__YpMBTh6",
+      "ended": "ok",
+      "reward": 0.134146,
+      "tree": null,
+      "dev_set": "85ad6d96fbf76ee64d9fb6339b3bf342b07128a2ebadc0a10f008c95dac01a48",
+      "files": {
+        "filesystem/CFDME-2025-041_resolution_note_revA.docx": "9ba51051f9b07708444a8da3ef73107516622097"
+      },
+      "final_message": "f973e43ee8a09d03bae74e1c11a40afbe03f0b18",
       "deleted": [],
       "skipped": []
     }
