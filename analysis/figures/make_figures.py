@@ -5,6 +5,7 @@ import csv, json, os, statistics as st
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+plt.rcParams["font.family"] = "DejaVu Sans"
 from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
 
 here = os.path.dirname(os.path.abspath(__file__))
@@ -74,8 +75,8 @@ def fig2():
     ax.set_ylabel("Task score (0-1, kit grader)")
     ax.set_ylim(-0.03, 1.05); ax.grid(alpha=0.25, which="both"); ax.legend(loc="center right", fontsize=9, frameon=True)
     ax.text(float(by["data-center-site-model"]["v2"]["est_yen"]) * 1.02, 0.94, "full score in both arms", fontsize=9, color="#333333")
-    ax.set_title("Figure 2. About a third of the cost at a similar mean score: 12 paired tasks, gemini-3.8-flash" + NL +
-                 "mean 0.254 -> 0.249; cost -68%; arrows run baseline -> v2", loc="left", fontsize=11)
+    ax.set_title("Figure 2. About a third of the cost, score parity not shown: 12 paired tasks, gemini-3.8-flash" + NL +
+                 "mean 0.254 -> 0.249 (-0.020 with rerun means); cost -68%; arrows run baseline -> v2", loc="left", fontsize=11)
     fig.text(0.01, 0.005, "Cost: tokens x gemini-3.5-flash list price (stand-in); billed total was about 1.16x the estimate. Judge: none (checks-graded tasks).",
              fontsize=7.5, color="#444444")
     fig.tight_layout(rect=(0, 0.02, 1, 1))
@@ -112,11 +113,12 @@ def fig3():
     json.dump(cnt, open(os.path.join(here, "fig3_counts.json"), "w"), indent=1)
 
 
-def cover():
+def cover(second="score parity not shown", out="cover.png"):
     fig = plt.figure(figsize=(12, 6.3), facecolor="#0F2A43")
-    fig.text(0.05, 0.78, "One-third the cost," + NL + "score " + chr(0x2212) + "0.005", color="white", fontsize=34, fontweight="bold", va="top")
+    fig.text(0.05, 0.78, "One-third the cost," + NL + second, color="white", fontsize=min(34, int(700 / len(second))), fontweight="bold", va="top")
     fig.text(0.05, 0.40, "A budget-capped harness for" + NL + "Physical-Engineering's Last Exam" + NL +
-             "12 paired dev tasks:" + NL + "cost -68%, score 0.254 -> 0.249", color="#CFE3F5", fontsize=15, va="top")
+             "12 paired dev tasks:" + NL + "cost -68%, score 0.254 -> 0.249" + NL +
+             "(" + chr(0x2212) + "0.020 with rerun means)", color="#CFE3F5", fontsize=15, va="top")
     ax = fig.add_axes([0.58, 0.14, 0.38, 0.72], facecolor="#16385A")
     by = {}
     for r in tsv("sub_summary.tsv"):
@@ -135,7 +137,7 @@ def cover():
         s.set_color("#9FB7CC")
     ax.set_xlabel("est. cost per task (yen)", color="white"); ax.set_ylabel("score", color="white")
     ax.legend(facecolor="#16385A", labelcolor="white", fontsize=10)
-    fig.savefig(os.path.join(here, "cover.png"), dpi=130, facecolor=fig.get_facecolor()); plt.close(fig)
+    fig.savefig(os.path.join(here, out), dpi=130, facecolor=fig.get_facecolor()); plt.close(fig)
 
 
 if __name__ == "__main__":

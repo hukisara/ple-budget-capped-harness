@@ -1,4 +1,4 @@
-# 図: figures/fig1_architecture.png, fig2_score_cost.png, fig3_failures_29.png。カバー: figures/cover.png。
+# One-third the cost, score parity not shown: a budget-capped harness for PLE
 
 ## 1. Summary
 We cut estimated cost to 32% of a plan-and-verify baseline, but cannot show the score held. On 12 checks-graded dev tasks (one trial per arm, gemini-3.8-flash, no judge model), the budget-capped harness (v2) averaged 0.249 and the baseline 0.254. Our adoption gate, fixed before measuring, failed. When five reruns on each of the two largest early gains are averaged in, the difference grows from -0.005 to -0.020. We keep v2 for its cost.
@@ -47,7 +47,7 @@ Labels: rule script and same-family model, kappa 0.49 on 22 runs.
 
 | | Engineer's procedure | Baseline | v2 |
 |---|---|---|---|
-| Clash check | All disciplines together | Tray against busway only, 0 violations | None run |
+| Clash check | All disciplines together | Tray against busway only, 0 violations (earlier log) | None run |
 | Grader | Issue a clash-free model | 58 clashes, 1 unreached consumer, score 0 | Stub never replaced, score 0 |
 | Final message | Report only checks run | "routed clash-free" | "Zero hard clashes" |
 
@@ -61,7 +61,7 @@ The baseline claimed beyond the scope it checked; v2 claimed a test with no mode
 
 `fire-solve-convergence` asks for a disposition on a steady solve whose residuals plateaued. A vendor's log note called the oscillation numerical; the agent attributed it to physical plume puffing, concluded no steady solution exists and specified a transient run. Yet the full-score note has faults an engineer would catch:
 
-- 31 s at 345 min per 40 s is 267.375 min; the note says 266.63. Its own script had printed the right six-case total (26 h 44 min), but the note says 26 h 40 min.
+- 31 s at 345 min per 40 s is 267.375 min; the note says 266.63. Its six-case total should then be 26 h 44 min, but the note says 26 h 40 min.
 - It prints D* = 3.76 m beside f = 1.5·D^(-1/2) = 0.87 Hz. That frequency needs the 3.0 m source diameter; D* gives 0.77 Hz.
 - The task asked for a review block; the note filled it with a dated "/s/" signature and a peer reviewer. Neither review took place.
 
@@ -69,7 +69,7 @@ So we read a local judged 1.00 as "main finding reached", not "fit to issue".
 
 **Turning this into a check.** We wrote a code-only audit (no model calls). It recomputes written arithmetic, flags sign-offs, undefined symbols and damaged text, asks for evidence behind causal claims, and returns only the flags to the worker. Run offline on the final outputs we hold for 14 tasks, it raised 13 numeric and format flags in three: both wrong durations, six sign-offs, two equations with undefined symbols, and three flags on one published deliverable whose dollar amounts and maths had been destroyed in writing, which we had not noticed. We read all 13 as real, but tuned the rules on these same outputs, so this is not a precision estimate. The effect on score is unmeasured.
 
-**Design source.** Participants' reports (the Aitherium fleet journal; Norwin Yu, ["A third of the cost, seven dead ends"](https://norwinyu.github.io/en/blog/agent-harness-measured.html), where a time budget cut cost to about a third).
+**Design source.** A participant's report (Norwin Yu, ["A third of the cost, seven dead ends"](https://norwinyu.github.io/en/blog/agent-harness-measured.html), where a time budget cut cost to about a third).
 
 **Mechanisms.** File-gate activations were not saved, so its effect is unknown; B, C and D were never ablated.
 
