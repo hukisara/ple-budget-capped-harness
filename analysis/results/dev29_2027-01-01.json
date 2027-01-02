@@ -1,0 +1,263 @@
+[
+ {
+  "task": "data-hall-mep-routing",
+  "reward": 0.0,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "INVALID_DELIVERABLE",
+  "source": "public manifest"
+ },
+ {
+  "task": "fire-test-validation-memo",
+  "reward": 0.442,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "data-hall-mep-routing-offset",
+  "reward": 0.0,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "INVALID_DELIVERABLE",
+  "source": "public manifest"
+ },
+ {
+  "task": "eor-review-corrections",
+  "reward": 0.067,
+  "grading": "checks-judge",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "80 turns / 120 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "foundation-strategy",
+  "reward": 0.122,
+  "grading": "checks-judge",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "landscape-sheet-revision",
+  "reward": 0.104,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "data-center-site-model",
+  "reward": 1.0,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "FULL",
+  "source": "public manifest"
+ },
+ {
+  "task": "engineers-estimate-check",
+  "reward": 0.283,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "footing-settlement-verification",
+  "reward": 0.306,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "solar-supplemental-review",
+  "reward": 0.0,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "80 turns / 120 min",
+  "class": "ZERO_GRADED",
+  "source": "actions"
+ },
+ {
+  "task": "solar-witness-test-package",
+  "reward": 0.896,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "frame-extension-method",
+  "reward": 0.36,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "UNATTRIBUTED",
+  "source": "public manifest"
+ },
+ {
+  "task": "fire-solve-convergence",
+  "reward": 1.0,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "FULL",
+  "source": "actions"
+ },
+ {
+  "task": "les-mesh-resolution",
+  "reward": 0.134,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "80 turns / 120 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "mv-conveyance-study",
+  "reward": 0.129792,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "COVERAGE",
+  "source": "public manifest"
+ },
+ {
+  "task": "data-hall-device-takeoff",
+  "reward": 0.173913,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "UNATTRIBUTED",
+  "source": "public manifest"
+ },
+ {
+  "task": "division-26-specifications",
+  "reward": 0.202513,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "COVERAGE",
+  "source": "public manifest"
+ },
+ {
+  "task": "heat-rejection-life-cycle-cost",
+  "reward": 0.157143,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "HARD_CONSTRAINT",
+  "source": "public manifest"
+ },
+ {
+  "task": "cooling-water-flush-plan",
+  "reward": 0.188889,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "HARD_CONSTRAINT",
+  "source": "public manifest"
+ },
+ {
+  "task": "wind-diaphragm-shear",
+  "reward": 0.114286,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "HARD_CONSTRAINT",
+  "source": "public manifest"
+ },
+ {
+  "task": "seismic-diaphragm-shear",
+  "reward": 0.242017,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "HARD_CONSTRAINT",
+  "source": "public manifest"
+ },
+ {
+  "task": "roof-deck-design",
+  "reward": 0.25,
+  "grading": "checks",
+  "model": "gemini-3.8-flash",
+  "caps": "80 turns / 120 min",
+  "class": "HARD_CONSTRAINT",
+  "source": "public manifest"
+ },
+ {
+  "task": "fill-compaction-acceptance",
+  "reward": 1.0,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "FULL",
+  "source": "actions"
+ },
+ {
+  "task": "shoring-design-verification",
+  "reward": 0.066,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "emergency-spillway-check",
+  "reward": 0.27,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "pre-application-capacity-response",
+  "reward": 0.0,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "80 turns / 120 min",
+  "class": "UNGRADED_JUDGE_QUOTA",
+  "source": "actions"
+ },
+ {
+  "task": "permission-to-operate-memo",
+  "reward": 0.068,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "backfeed-energization-reply",
+  "reward": 0.131,
+  "grading": "rubric",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ },
+ {
+  "task": "lv-cable-sizing",
+  "reward": 0.034,
+  "grading": "checks-judge",
+  "model": "gemini-3.5-flash-lite",
+  "caps": "40 turns / 45 min",
+  "class": "PARTIAL_JUDGED",
+  "source": "actions"
+ }
+]

@@ -25,23 +25,23 @@ def fig1():
     def arrow(x1, y1, x2, y2, ls="-", c="#222222"):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=14, lw=1.3, ls=ls, color=c))
 
-    box(0.3, 8.0, 3.6, 2.6, ["Task statement", "+ task container", "(files, MCP tools)"], fc="#F2F2F2")
-    box(4.7, 8.0, 4.2, 2.6, ["Doc digest (C)", "PDF/DOCX/XLSX -> text", "notes + summary, once", "H_DOCS"], fc="#FDF3E1")
-    box(9.7, 8.0, 4.4, 2.6, ["Planner (read-only)", "requirement checklist,", "verification plan", "serve.py: PLANNER"], fc="#E8F1FA")
-    box(14.9, 8.0, 5.0, 2.6, ["Worker agent loop", "bash / read / write / MCP", "kit loop: agent_core.py", "serve.py: GUIDE_TEXT"], fc="#E8F1FA")
-    box(20.8, 8.0, 4.9, 2.6, ["Budget governor (A)", "40-80 turns (H_MAX_TURNS)", "time cap (H_TIME_CAP_MIN)", "stops the loop"], fc="#FDF3E1")
-    arrow(3.9, 9.3, 4.7, 9.3); arrow(8.9, 9.3, 9.7, 9.3); arrow(14.1, 9.3, 14.9, 9.3); arrow(20.8, 9.3, 19.9, 9.3, c="#555555")
-    box(9.7, 4.0, 5.0, 2.6, ["Deliverable gate (B)", "path exists and non-empty?", "resume worker, max 2x", "missing_deliverables()"], fc="#FDF3E1")
-    box(15.6, 4.0, 4.4, 2.6, ["Lean final check (D)", "one pass vs checklist", "H_LEAN_CHECK"], fc="#FDF3E1")
-    box(20.8, 4.0, 4.9, 2.6, ["Deliverables in container", "+ final message", "-> kit grader"], fc="#E5F5EC")
-    arrow(17.4, 8.0, 13.0, 6.6); arrow(14.7, 5.3, 15.6, 5.3); arrow(20.0, 5.3, 20.8, 5.3)
-    arrow(11.0, 6.6, 14.9, 8.0, ls=":", c="#B07000"); ax.text(8.2, 7.0, "resume if missing", fontsize=8.5, color="#8A5A00")
+    box(0.3, 7.6, 3.9, 3.2, ["Task statement", "+ task container", "(files, MCP tools)"], fc="#F2F2F2")
+    box(5.2, 7.6, 4.8, 3.2, ["Planner (read-only)", "requirement checklist,", "verification plan", "serve.py: PLANNER"], fc="#E8F1FA")
+    box(11.0, 7.6, 8.4, 3.2, ["Worker agent loop (bash / read / write / MCP)", "kit loop: agent_core.py",
+                             "system prompt adds: engineering guide,", "(C) convert documents to text notes first (H_DOCS),",
+                             "(D) one concise final check (H_LEAN_CHECK)"], fc="#E8F1FA")
+    box(20.6, 7.6, 5.1, 3.2, ["Budget (A)", "turn cap H_MAX_TURNS", "time cap H_TIME_CAP_MIN", "(measured: 80 turns,", "120 min)"], fc="#FDF3E1")
+    arrow(4.2, 9.2, 5.2, 9.2); arrow(10.0, 9.2, 11.0, 9.2); arrow(20.6, 9.2, 19.4, 9.2, c="#555555")
+    box(11.0, 3.8, 6.4, 2.6, ["Deliverable gate (B)", "named path exists and non-empty?", "resume worker, max 2x", "missing_deliverables()"], fc="#FDF3E1")
+    box(20.6, 3.8, 5.1, 2.6, ["Deliverables in container", "+ final message", "-> kit grader"], fc="#E5F5EC")
+    arrow(13.4, 7.6, 13.4, 6.4); arrow(17.4, 5.1, 20.6, 5.1)
+    arrow(15.8, 6.4, 15.8, 7.6, ls=":", c="#B07000"); ax.text(16.1, 6.9, "resume if missing", fontsize=9, color="#8A5A00")
     box(0.3, 0.4, 11.4, 2.2, ["Trace: JSONL line for every tool call (H_TRACE_DIR)",
                               "model reached only through the kit proxy; no task names, no grader access"], fc="#F2F2F2", fs=9)
-    box(14.0, 0.4, 11.7, 2.2, ["Baseline only, removed in v2:",
+    box(14.0, 0.4, 11.7, 2.2, ["Baseline only, removed in v2 (runs after the gate stage):",
                                "independent verifier in a fresh context + up to 2 fix rounds (H_VERIFY, H_FIX_ROUNDS)"], fc="#FBEAEA", ls="--", fs=9)
-    arrow(17.8, 4.0, 17.8, 2.6, ls="--", c="#B03030")
-    ax.set_title("Figure 1. Harness architecture: digest, plan, work under a budget, gate on files, one final check", loc="left", fontsize=12)
+    arrow(17.4, 3.9, 19.0, 2.6, ls="--", c="#B03030")
+    ax.set_title("Figure 1. Harness architecture: plan, work under a budget (with document and self-check instructions), gate on files", loc="left", fontsize=12)
     fig.tight_layout(); fig.savefig(os.path.join(here, "fig1_architecture.png"), dpi=170); plt.close(fig)
 
 
@@ -114,7 +114,7 @@ def fig3():
 
 def cover():
     fig = plt.figure(figsize=(12, 6.3), facecolor="#0F2A43")
-    fig.text(0.05, 0.78, "A third of the cost," + NL + "slightly lower score", color="white", fontsize=34, fontweight="bold", va="top")
+    fig.text(0.05, 0.78, "One-third the cost," + NL + "score " + chr(0x2212) + "0.005", color="white", fontsize=34, fontweight="bold", va="top")
     fig.text(0.05, 0.40, "A budget-capped harness for" + NL + "Physical-Engineering's Last Exam" + NL +
              "12 paired dev tasks:" + NL + "cost -68%, score 0.254 -> 0.249", color="#CFE3F5", fontsize=15, va="top")
     ax = fig.add_axes([0.58, 0.14, 0.38, 0.72], facecolor="#16385A")

@@ -1,104 +1,150 @@
-# A third of the cost for a 0.005 to 0.021 lower score on 12 dev tasks: a budget-capped plan-and-work harness (gemini-3.8-flash)
-
+# 図: figures/fig1_architecture.png, fig2_score_cost.png, fig3_failures_29.png。カバー: figures/cover.png。
 
 ## 1. Summary
-On 12 public dev tasks graded by checks (one trial per task, gemini-3.8-flash, no judge model involved), a budget-capped harness (v2) scored 0.249 against 0.254 for a plan-and-verify baseline. The paired mean difference is -0.005 (paired-bootstrap P(gain) = 0.35, the share of resampled task sets in which v2 wins; the pre-set adoption gate was 0.8). v2 used 32% of the estimated cost, 32% of the wall-clock time and 27% of the input tokens.
+We cut estimated cost to 32% of a plan-and-verify baseline, but cannot show the score held. On 12 checks-graded dev tasks (one trial per arm, gemini-3.8-flash, no judge model), the budget-capped harness (v2) averaged 0.249 and the baseline 0.254. Our adoption gate, fixed before measuring, failed. When five reruns on each of the two largest early gains are averaged in, the difference grows from -0.005 to -0.020. We keep v2 for its cost.
 
-The two tasks where v2 first looked better did not hold up in five reruns each. Re-averaging them moves the 12-task difference to -0.021. The 14 rubric tasks, the 3 judge tasks and any second model were not measured. At our token volume v2 costs $1.95 to $7.39 per task at the official price. Only the most favourable cache rate is below the $2.50 zero-point of the cost score, and none is below the $1.50 Stage 2 cap.
+Twelve-task totals, v2 against baseline: 5.4 h against 17.1 h, 109M against 410M input tokens, $45 against $158 (40% cache-read rate).
 
-Declared model: google-cloud/claude-opus-5-5 with caps of 200 turns and 300 minutes (neither measured; every number here is on Gemini). Repository: this one; the commit SHA is listed in Project Links on the Kaggle Writeup.
+Across all 29 dev tasks the local mean is 0.267 (the 17 rubric and judged ones ran on gemini-3.5-flash-lite with a flash-lite judge).
 
-## 2. The task, the arms and the setup
-A dev task gives a project folder (drawings, specifications, spreadsheets) and asks for deliverables, for example an IFC building model whose pipes and trays must not collide with racks, columns and sprinkler heads. A grader scores the files from 0 to 1. A "checks" task is scored by code only. Hard constraints cap the score, so one violated gate removes most of the credit.
+Declared model: google-cloud/claude-opus-5-5, with caps raised to 200 turns and 300 minutes because the hidden ranking is by score. Every measurement here is on Gemini; neither the target model nor these caps has been measured.
 
-- **Baseline:** planner (read-only), worker, then an independent verifier in a fresh context with up to two fix rounds.
-- **v2:** the verifier is removed and four mechanisms are added: a turn and time budget (A), a deliverable-file gate (B), a one-off text digest of the documents (C) and one final check (D).
-- Both arms share the kit's agent loop; v2 adds prompt text for C and D. Figure 1 maps each box to code.
+## 2. Setup
+The grader scores 0 to 1; a failed hard constraint can remove most of the credit.
 
-![Figure 1: v2 adds a budget, a file gate, a document digest and one final check; the verifier and fix rounds exist only in the baseline](analysis/figures/fig1_architecture.png)
+- **Baseline:** planner (read-only), worker, independent verifier in a fresh context, up to two fix rounds.
+- **v2:** no verifier. It adds (A) turn and time caps, (B) a deliverable-file gate, (C) a text digest of the documents and (D) a single final check. C and D are worker prompt text only.
 
-Measurement: 12 checks-graded tasks (Mechanical 4, Electrical 3, Structural 3, Civil 2), one trial per task and arm. Scores come from the kit's graders run locally. The local run patched the kit's network-policy sidecar (the WSL2 kernel lacks a firewall module), so it is not the official environment. Cost is token counts times a stand-in price list. Billing came to 1.16 times the estimate.
+![Figure 1: v2 replaces verify-and-fix with caps and a file gate](analysis/figures/fig1_architecture.png)
 
-## 3. Failure analysis
-Figure 3 classifies the 24 runs. No run crashed or timed out. Two v2 runs ended with the kit's submission stub still in place.
+The 12 paired tasks are Mechanical 4, Electrical 3, Structural 3, Civil 2. Runs were local with a patched network sidecar (WSL2), not the official environment.
 
-![Figure 3: points were lost to violated constraints and missed items; 17 of 20 annotated imperfect final messages still claimed completion](analysis/figures/fig3_failures.png)
+## 3. Insight and failure analysis
+Figure 3 covers all 29 dev tasks. Three scored 1.0. Four scored 0: two left the kit's stub in place, one finished and was judged 0, and one was never graded: the judge hit the free-tier quota on all three passes, so the kit counts it 0.
 
-| Class | Baseline | v2 | Example |
+![Figure 3: failure breakdown on the 29 dev tasks](analysis/figures/fig3_failures_29.png)
+
+On the 12 checks-graded tasks, where the grader reports why points were lost, none of the 24 paired runs crashed or timed out. Points were lost on the content of the work:
+
+| Class (12 tasks) | Baseline | v2 |
+|---|---|---|
+| Full score | 1 | 1 |
+| Hard constraint or gate not met | 7 | 5 |
+| Required items missed | 2 | 2 |
+| Kit stub left in place | 0 | 2 |
+| Partial, no sub-scores saved | 2 | 2 |
+
+**Self-reports did not track the grade.** 17 of 20 annotated imperfect runs (16 where both labellers agree), all scoring below 0.35, ended by saying the work was complete, verified or clash-free.
+
+**v2 returned nothing gradable in 4 of 22 runs, the baseline in 0 of 12:** two routing tasks and two heat-rejection reruns. Neither routing run wrote its solution file, yet both reported zero clashes. The file gate missed this because it reads only absolute paths and these tasks give relative ones.
+
+**Longer runs scored lower** (Spearman -0.46 over 12 v2 tasks, -0.30 over 16 completed flash-lite tasks). Task difficulty may drive both, and the samples are small: a hint for caps, not proof.
+
+Labels: rule script and same-family model, kappa 0.49 on 22 runs.
+
+## 4. Engineering reasoning
+`data-hall-mep-routing` asks for a merged model with routes checked against structure, equipment, containment and sprinklers.
+
+| | Engineer's procedure | Baseline | v2 |
 |---|---|---|---|
-| Full score | 1 | 1 | data-center-site-model |
-| Hard constraint or gate not met | 7 | 5 | wind-diaphragm-shear: design infeasible in some load scenarios |
-| Required items missed | 2 | 2 | mv-conveyance-study: hard-item recall 0.39 baseline, 0.08 v2 |
-| Kit stub left in place (valid = 0) | 0 | 2 | data-hall-mep-routing and its -offset variant |
-| Partial score, no sub-scores saved | 2 | 2 | data-hall-device-takeoff, frame-extension-method |
+| Clash check | All disciplines together | Tray against busway only, 0 violations | None run |
+| Grader | Issue a clash-free model | 58 clashes, 1 unreached consumer, score 0 | Stub never replaced, score 0 |
+| Final message | Report only checks run | "routed clash-free" | "Zero hard clashes" |
 
-1. **Self-reports are unreliable.** Of the 20 annotated imperfect runs, 17 end with a message saying the work is complete, verified or clash-free. The graders scored all 20 below 0.35.
-2. **v2 left the stub in place twice.** Both are routing tasks, and the grader reports "submission stub was never replaced". Neither agent made a write call; each only opened the stub. Both runs stopped at exactly 161 steps, which matches the 80-turn cap applied to planner and worker, but cap hits were not logged, so that cause is a hypothesis. The file gate checks existence and size only, so it passed the stub. The baseline's files parsed and failed on clashes.
+The baseline claimed beyond the scope it checked; v2 claimed a test with no model.
 
-Annotation: annotator A is a rule script over grader fields; annotator B is the same model family reading each run's grader summary and final message, so B is not independent of the model under test. On 22 annotated runs the agreement is 73% (Cohen's kappa 0.49, agreement beyond chance) on the five-way label and 82% (kappa 0.61) when the two "file/gate" labels are merged. The claim-of-completion flag agrees on 90% (kappa 0.61). The two frame-extension-method runs have no saved sub-scores and were not annotated. Scripts: `failure_annotate_A.py`, `annotator_agreement.py`.
+**A success.** On `data-center-site-model` (1.0, as did the baseline) the agent listed all 17 prose requirements, wrote its own tests and ran each against its delivered IFC file. Unlike routing, it covered every requirement.
 
-## 4. Engineering reasoning: one task against the engineer's procedure
-A licensed engineer's workflow ends with a check of the whole model before issue. Task `data-hall-mep-routing` describes the BIM coordinator's job, which includes clash-checking the routes against the other disciplines the rebuilt room (racks, columns, CRAHs, PDUs, containment, sprinkler heads).
+**Two judged successes, read by hand.** Both scored 1.00, judged by flash-lite.
 
-| Step | Engineer's procedure (from the task statement) | Baseline trace (483 steps) | v2 trace (161 steps) |
-|---|---|---|---|
-| Check scope | Clash test against all discipline models combined | One custom check, tray vs busway only: 13 trays x 22 busways, "Violations: 0" (step 468) | No clash check run |
-| Result | Issue only a clash-free model | Grader: 58 clashes (violation rate 0.069) and one unreached consumer; gates 1 and 2 failed, score 0 | Grader: submission stub never replaced, score 0 |
-| Final message | State what was verified | "routed clash-free, code-compliant, fully connected" | Describes files; cites no verification |
+`fill-compaction-acceptance` asks whether a compacted fill can be accepted. The trap: the lab report passes all density tests against the wrong reference (ASTM D698, another borrow pit) and never judges moisture. The agent went to the specification, rebased to ASTM D1557 and checked density and moisture separately at each location. Density still passed; two locations failed moisture, so it rejected the lift and required rework, retest and a corrected report. One unsupported step: it blamed the dryness on warm weather, a cause we did not find in the record.
 
-The baseline verified within a scope it chose itself, and its claim covered more than that check. Mechanism D asks for one check against the requirement checklist for this reason. In this task v2 ran no clash check either, so D did not close this gap.
+`fire-solve-convergence` asks for a disposition on a steady solve whose residuals plateaued. A vendor's log note called the oscillation numerical; the agent attributed it to physical plume puffing, concluded no steady solution exists and specified a transient run. Yet the full-score note has faults an engineer would catch:
 
-Where each mechanism came from, and what was measured:
-- **A (budget):** the first baseline run on one task used 124 model calls and 7.0M input tokens before a billing cap stopped it. Completed baseline runs averaged 34M input tokens per task against 9M for v2.
-- **B (file gate):** a missing file scores zero. The gate passed two stub files (section 3), and its mid-run activations were not logged, so its effect is unmeasured.
-- **C (digest) and D (final check):** not ablated individually. Their effect is unknown; only the bundle was measured.
+- 31 s at 345 min per 40 s is 267.375 min; the note says 266.63. Its own script had printed the right six-case total (26 h 44 min), but the note says 26 h 40 min.
+- It prints D* = 3.76 m beside f = 1.5·D^(-1/2) = 0.87 Hz. That frequency needs the 3.0 m source diameter; D* gives 0.77 Hz.
+- The task asked for a review block; the note filled it with a dated "/s/" signature and a peer reviewer. Neither review took place.
 
-We grepped the harness for the 29 dev task ids and for grader and test paths: 0 hits in our code (one comment in the kit's `taskbridge.py` mentions graders).
+So we read a local judged 1.00 as "main finding reached", not "fit to issue".
 
-## 5. Efficiency
-Per task, over the 12 pairs (mean):
+**Turning this into a check.** We wrote a code-only audit (no model calls). It recomputes written arithmetic, flags sign-offs, undefined symbols and damaged text, asks for evidence behind causal claims, and returns only the flags to the worker. Run offline on the final outputs we hold for 14 tasks, it raised 13 numeric and format flags in three: both wrong durations, six sign-offs, two equations with undefined symbols, and three flags on one published deliverable whose dollar amounts and maths had been destroyed in writing, which we had not noticed. We read all 13 as real, but tuned the rules on these same outputs, so this is not a precision estimate. The effect on score is unmeasured.
+
+**Design source.** Participants' reports (the Aitherium fleet journal; Norwin Yu, ["A third of the cost, seven dead ends"](https://norwinyu.github.io/en/blog/agent-harness-measured.html), where a time budget cut cost to about a third).
+
+**Mechanisms.** File-gate activations were not saved, so its effect is unknown; B, C and D were never ablated.
+
+## 5. Efficiency and scaling
+Mean per task over the 12 pairs:
 
 | | Baseline | v2 |
 |---|---|---|
 | Wall-clock | 5,130 s | 1,632 s |
 | Input tokens (cached share) | 34.2M (91%) | 9.1M (89%) |
 | Output tokens | 408k | 149k |
-| Official price, cache read at 10% / 40% / 100% of input | $6.13 / $13.14 / $27.16 | $1.95 / $3.76 / $7.39 |
+| Cost, cache read at 10% / 40% / 100% | $6.13 / $13.14 / $27.16 | $1.95 / $3.76 / $7.39 |
 
-Price used: $0.75 input, $3.75 output per million tokens (to 2026-12-31). The 40% column is the cache-read rate that reproduces the billed total. The official cost score is 0% above $2.50 per task and Stage 2 caps spending at $1.50 per task, so v2 is under $2.50 only with the most favourable cache assumption and above $1.50 in every case.
+Taking the better of the baseline and v2 on each task, chosen after grading, gives 0.267, only 0.013 above the baseline: a rough, in-sample sign that switching between these two designs has little headroom.
 
-![Figure 2: v2 lies left of the baseline on 12 of 12 pairs at similar scores; the 40-turn variant is cheaper again but scores lower](analysis/figures/fig2_score_cost.png)
+Prices: $0.75 input, $3.75 output per million tokens to 2026-12-31, doubling from 2027. §1 totals use 40% (early billing).
 
-Budget sweep on the three tasks run under all three settings (one trial each):
+![Figure 2: v2 costs less on all 12 pairs; the tighter cap is cheaper and scored lower](analysis/figures/fig2_score_cost.png)
 
-| Caps | Cost per task (yen, est.) | Mean score |
+Caps on the three tasks run at all three settings (one trial each, yen estimated from a gemini-3.5-flash price list):
+
+| Caps | Cost per task | Mean score |
 |---|---|---|
-| none (baseline) | 1,137 | 0.270 |
-| 80 turns, 120 min (v2) | 586 | 0.271 |
-| 40 turns, 45 min (v3) | 357 | 0.210 |
+| none (baseline) | ¥1,137 | 0.270 |
+| 80 turns, 120 min (v2) | ¥586 | 0.271 |
+| 40 turns, 45 min (v3) | ¥357 | 0.210 |
 
-Score is flat from no cap to the v2 cap and drops at the tighter cap, so the plateau ends near v2. Three tasks and one trial each cannot confirm that.
+Too few trials to locate a plateau. Five v2 heat-rejection reruns ranged from 0 to 0.300 (mean 0.136), so best-of-several attempts may gain more than longer ones.
 
-## 6. Reliability of the gains
-Adoption gate (set in the project rules before any measurement): mean gain above 0 and P(gain) of at least 0.8. v2 fails it (P = 0.35). The 0.02 non-inferiority margin was chosen after seeing the data, so it is a post-hoc reading; within that margin, v2 holds with probability 0.89 on single runs.
+## 6. How far to trust the gain
+Our gate, written before any measurement, required a mean gain above 0 and a paired-bootstrap probability of gain of at least 0.8. v2 failed: P = 0.35.
 
-| Task | Baseline (1 run) | v2 first run | v2, five reruns (mean, sd) |
+Asked after seeing the data whether v2 is no more than 0.02 worse, single runs give probability 0.89; the margin is post hoc, so we do not claim non-inferiority.
+
+We reran v2 five times on wind and heat (largest early gains).
+
+| Task | Baseline (1 run) | v2 first run | v2 reruns, mean (sd) |
 |---|---|---|---|
-| wind-diaphragm-shear | 0.135 | 0.160 | 0.084, 0.018 |
-| heat-rejection-life-cycle-cost | 0.257 | 0.286 | 0.136, 0.134 |
+| wind-diaphragm-shear | 0.135 | 0.160 | 0.084 (0.018) |
+| heat-rejection-life-cycle-cost | 0.257 | 0.286 | 0.136 (0.134) |
 
-Both tasks were picked because v2 looked best on them, so the first run was biased upward. With reruns averaged in, the 12-task mean difference is -0.021 and P(within 0.02) falls to 0.46. Our best estimate of the mean difference is between -0.021 and -0.005. The baseline was run once per task, so its own spread is unknown. v2 produced a score of 0.000 in two of the five heat reruns.
+Neither gain survived. Averaging reruns, the 12-task difference is -0.020 (90% interval -0.043 to +0.003), and the probability of being within the margin falls to about 0.47. Only early winners were rerun, so -0.020 is probably pessimistic.
 
-## 7. Models
-On six checks-graded tasks, gemini-3.5-flash-lite scored 0.093 against 0.231 for gemini-3.8-flash with v2 (lower on all six). Both are one model family; the declared target model is untested.
+## 7. Cross-model generalisability
+We ran v2 unchanged on free-tier gemini-3.5-flash-lite. Six tasks were chosen before the runs: per domain, the fewest-step task scoring between 0 and 1, plus the two next fewest. Two more ran on 2026-12-31.
 
-## 8. Reproducibility
-To reproduce a row: `kit check`, then `eval/run.py` on the harness directory with `--tasks <id>` . The harness is at the repository root; per-run tables are in `analysis/results/`; figure and statistics scripts are in `analysis/`. Differences from the official environment: patched network-policy sidecar, local judge setup (unused here), price-based cost. The `kit check` result on the final commit and the state of `artifacts/` (22 of 29 dev tasks usable, 2 empty, 5 not committed) are given in the Kaggle Writeup and in the root README.
+| 8 tasks, per-task mean | gemini-3.8-flash | flash-lite |
+|---|---|---|
+| Score | 0.219 | 0.103 |
+| Wall-clock | 1,494 s | 828 s |
 
-## 9. What did not work, and limits
-- The independent verifier: removing it together with adding A to D cut cost by 68%; the score change was not resolvable, and the two changes were not separated.
-- Reruns erased the two apparent gains (section 6).
-- v3 cut cost a further 39% against v2 and lost 0.06 on three tasks (n = 3, one trial each).
-- Not measured: 14 rubric tasks, 3 judge tasks, a second model, baseline variance, effects of mechanisms B, C and D alone, hidden-set behaviour. Dev results are optimistic for the hidden 56 tasks because every design choice was made on dev.
+Lite scored lower on seven of eight and tied one (difference -0.116, 90% interval -0.147 to -0.083). On the first six, input tokens were 8.7M against 2.5M, and by rule-script labels both show five constraint failures and one unclassified run: same categories, lower scores.
 
----
+On three tasks the lite baseline scored 0.016 below v2 and cost an estimated 1.66 times as much; three single trials cannot settle the score.
+
+Both are Gemini; no local or non-Gemini model was tested.
+
+## 8. Artifacts and reproducibility
+Reproduce: set the row's model and caps in `submission.yaml`, then `eval/run.py <harness dir> --tasks <id>`; scripts: `analysis/`.
+
+| Artifact set | Tasks | Model | Judge | Caps | Run date |
+|---|---|---|---|---|---|
+| Original | 12 checks-graded | gemini-3.8-flash (Vertex AI) | none needed | 80 turns, 120 min | 2026-12-11 |
+| Added | 17 rubric or checks-judge | gemini-3.5-flash-lite (Gemini API, free tier) | gemini-3.5-flash-lite, local | 40 turns, 45 min (eor, les-mesh, solar-supplemental, pre-application: 80, 120) | 2026-12-30 to 2027-01-01 |
+
+Added runs used the first public harness commit with only model and caps changed (no harness checksum recorded), one run each. Public wind and heat artifacts are fifth reruns, so the 12-task mean here is 0.235, not 0.249 (17 tasks: 0.290).
+
+The committed `artifacts/` hold 24 tasks: the 12 original ones and 12 flash-lite ones imported with `kit artifacts --from`; 22 are usable, the two routing tasks are empty, and five tasks are absent. Their run scores sum to 0.225 over 29, counting absent tasks as 0. Three lost app-state files to our upload step (hidden folders skipped). `kit check` passes (mock model).
+
+## 9. Limits
+- The declared model and caps are untested.
+- We removed the verifier and added A to D at once, so their effects are not separated.
+- The file gate skips relative paths. Resolving them and comparing with the initial content should fix that; we have not tested it.
+- The flash-lite judge may score higher than the official judge; not compared.
+- No paired rubric tasks; across the 29, model and grading type are confounded.
+- Both judged 1.00 deliverables we read contained errors.
+- The audit loop has never run with a model.
+- Every design choice was made on dev tasks, so dev results are likely optimistic.

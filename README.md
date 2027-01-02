@@ -10,13 +10,11 @@ Entry for the Kaggle competition "Agent Harness on Physical-Engineering's Last E
 
 A plan-and-work agent harness on the competition kit's `custom-openai` loop (`agent_core.py` and `taskbridge.py` come from the kit, Apache-2.0). `serve.py` adds the pipeline:
 
-1. optional one-off digest of the project documents into text notes (`H_DOCS`)
-2. read-only planner that writes a requirement checklist (`H_PLAN`)
-3. worker loop under a turn cap and a wall-clock cap (`H_MAX_TURNS`, `H_TIME_CAP_MIN`)
-4. deliverable-file gate: paths named in the task must exist and be non-empty, otherwise the worker is resumed, at most twice (`H_FILEGATE`)
-5. one final check against the checklist (`H_LEAN_CHECK`)
+1. read-only planner that writes a requirement checklist (`H_PLAN`)
+2. worker loop under a turn cap and a wall-clock cap (`H_MAX_TURNS`, `H_TIME_CAP_MIN`). Its system prompt also asks it to convert the project documents into text notes first (`H_DOCS`) and to make one concise final check (`H_LEAN_CHECK`); these two are instructions, not separate stages
+3. deliverable-file gate: absolute paths named in the task must exist and be non-empty, otherwise the worker is resumed, at most twice (`H_FILEGATE`)
 
-The baseline in the Writeup replaces steps 3 to 5 with an independent verifier and up to two fix rounds (`H_VERIFY=1`, `H_FIX_ROUNDS=2`). The `env` block of `submission.yaml` in this commit is the v2 setting described in the Writeup. Every mechanism is an environment flag, so each can be switched off.
+The baseline in the Writeup drops the caps, the gate and the two instructions and adds an independent verifier and up to two fix rounds (`H_VERIFY=1`, `H_FIX_ROUNDS=2`). The `env` block of `submission.yaml` in this commit is the v2 setting described in the Writeup. Every mechanism is an environment flag, so each can be switched off.
 
 ## Result in one paragraph
 
@@ -46,6 +44,8 @@ On 12 checks-graded dev tasks (one trial each, gemini-3.8-flash), v2 scored 0.24
 git clone https://github.com/hukisara/ple-budget-capped-harness
 # in a clone of the competition kit (Linux or WSL2, Docker, uv, a model proxy):
 uv run python -m kit check ../ple-budget-capped-harness
+# to repeat a measured row, first set model_api, H_MAX_TURNS and H_TIME_CAP_MIN in submission.yaml to that row's values
+# (as committed, submission.yaml names the unmeasured Stage 2 target)
 uv run python eval/run.py ../ple-budget-capped-harness --tasks wind-diaphragm-shear
 ```
 
