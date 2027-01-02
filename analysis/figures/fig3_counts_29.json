@@ -1,11 +1,10 @@
 {
- "mean29": 0.267,
+ "mean29": 0.3014,
  "counts": {
   "gemini-3.5-flash-lite": {
-   "FULL": 2,
+   "FULL": 3,
    "PARTIAL_JUDGED": 13,
-   "ZERO_GRADED": 1,
-   "UNGRADED_JUDGE_QUOTA": 1
+   "ZERO_GRADED": 1
   },
   "gemini-3.8-flash": {
    "FULL": 1,

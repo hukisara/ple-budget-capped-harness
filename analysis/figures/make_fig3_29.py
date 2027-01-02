@@ -1,7 +1,7 @@
 """Figure 3 (29 dev tasks): per-task dev score coloured by failure class.
 
-Input: ../results/dev29_2027-01-01.json (built from the public artifacts manifest for 12 tasks and the
-GitHub Actions run logs up to 2027-01-01 for 17 tasks). Output: fig3_failures_29.png, fig3_counts_29.json.
+Input: ../results/dev29_2027-01-02.json (built from the public artifacts manifest for 12 tasks and the
+GitHub Actions run logs up to 2027-01-02 for 17 tasks). Output: fig3_failures_29.png, fig3_counts_29.json.
 Run: python make_fig3_29.py [path to dev29 json]   (needs matplotlib)
 """
 import json, os
@@ -11,7 +11,7 @@ from matplotlib.patches import Patch
 
 here = os.path.dirname(os.path.abspath(__file__))
 import sys
-src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "results", "dev29_2027-01-01.json")
+src = sys.argv[1] if len(sys.argv) > 1 else os.path.join(here, "..", "results", "dev29_2027-01-02.json")
 rows = json.load(open(src, encoding="utf-8"))
 names = {
     "FULL": "full score",
@@ -40,16 +40,17 @@ ax.set_yticks(range(len(rows))); ax.set_yticklabels(labels, fontsize=7.5); ax.in
 split = sum(1 for r in rows if r["model"] == "gemini-3.5-flash-lite")
 ax.axhline(split - 0.5, color="#444444", lw=0.8, ls="--")
 lite_caps = sorted({r.get("caps", "40 turns / 45 min") for r in rows if r["model"] == "gemini-3.5-flash-lite"})
-ax.text(1.0, split / 2 - 0.5, "gemini-3.5-flash-lite\n" + "\n".join(c.replace("40 turns / 45 min", "40 turns / 45 min (12/30)")
-        .replace("80 turns / 120 min", "80 turns / 120 min (later reruns, 4 tasks)") for c in lite_caps) + "\nlocal judge: flash-lite",
+n80 = sum(r["model"] == "gemini-3.5-flash-lite" and r.get("caps") == "80 turns / 120 min" for r in rows)
+ax.text(1.0, split / 2 - 0.5, "gemini-3.5-flash-lite\n" + "\n".join(c.replace("40 turns / 45 min", "40 turns / 45 min")
+        .replace("80 turns / 120 min", "80 turns / 120 min (%d tasks)" % n80) for c in lite_caps) + "\nlocal judge: flash-lite",
         ha="right", va="center", fontsize=8)
 ax.text(1.0, split + (len(rows) - split) / 2 - 0.5, "gemini-3.8-flash\n80 turns / 120 min\nchecks-graded, no judge",
         ha="right", va="center", fontsize=8)
 ax.set_xlim(0, 1.12); ax.set_xlabel("Local dev score per task (one trial). C = checks, R = rubric, CJ = checks + judge")
 mean = sum(r["reward"] for r in rows) / len(rows)
 ax.set_title("Figure 3. Failure breakdown on the 29 dev tasks (local mean %.3f)\n"
-             "zero scores: %d stubs, %d judged 0, %d not graded (judge quota)" % (mean,
-             *[sum(r["class"] == c for r in rows) for c in ("INVALID_DELIVERABLE", "ZERO_GRADED", "UNGRADED_JUDGE_QUOTA")]), loc="left", fontsize=10.5)
+             "full scores: %d; zero scores: %d stubs, %d judged 0" % (mean,
+             *[sum(r["class"] == c for r in rows) for c in ("FULL", "INVALID_DELIVERABLE", "ZERO_GRADED")]), loc="left", fontsize=10.5)
 used = [c for c in order if any(r["class"] == c for r in rows)]
 ax.legend(handles=[Patch(facecolor=cols[c], hatch="//" if c in HATCHED else "", edgecolor="#333333", label=names[c])
                    for c in used], loc="upper center", bbox_to_anchor=(0.42, -0.06), ncol=2, fontsize=7.5, frameon=False)

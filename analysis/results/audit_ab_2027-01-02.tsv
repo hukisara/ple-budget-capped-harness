@@ -1,0 +1,6 @@
+run	task	audit	score	status	seconds
+53270594908	footing-settlement-verification	1	0.242	ok	625
+53270594908	engineers-estimate-check	1	0.087	ok	1810
+53287779706	footing-settlement-verification	0	0.355	ok	271
+53287779706	engineers-estimate-check	0	0.000	harness_error	603
+53299837259	engineers-estimate-check	0	0.000	harness_error	790

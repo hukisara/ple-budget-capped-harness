@@ -2,262 +2,330 @@
  {
   "task": "data-hall-mep-routing",
   "reward": 0.0,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "INVALID_DELIVERABLE",
-  "source": "public manifest"
+  "class": "INVALID_DELIVERABLE"
  },
  {
   "task": "fire-test-validation-memo",
   "reward": 0.442,
-  "grading": "rubric",
+  "status": "ok (220 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T03:39:18Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 220,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "data-hall-mep-routing-offset",
   "reward": 0.0,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "INVALID_DELIVERABLE",
-  "source": "public manifest"
+  "class": "INVALID_DELIVERABLE"
  },
  {
   "task": "eor-review-corrections",
   "reward": 0.067,
-  "grading": "checks-judge",
+  "status": "ok (690 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "80 turns / 120 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-31T08:24:10Z",
+  "source": "actions",
+  "grading": "checks-judge",
+  "seconds": 690,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "foundation-strategy",
   "reward": 0.122,
-  "grading": "checks-judge",
+  "status": "ok (716 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T09:31:41Z",
+  "source": "actions",
+  "grading": "checks-judge",
+  "seconds": 716,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "landscape-sheet-revision",
   "reward": 0.104,
-  "grading": "rubric",
+  "status": "ok (307 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T03:51:22Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 307,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "data-center-site-model",
   "reward": 1.0,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "FULL",
-  "source": "public manifest"
+  "class": "FULL"
  },
  {
   "task": "engineers-estimate-check",
   "reward": 0.283,
-  "grading": "rubric",
+  "status": "ok (1403 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T04:42:42Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 1403,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "footing-settlement-verification",
   "reward": 0.306,
-  "grading": "rubric",
+  "status": "ok (558 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T05:14:14Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 558,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "solar-supplemental-review",
   "reward": 0.0,
-  "grading": "rubric",
+  "status": "ok (823 s)",
   "model": "gemini-3.5-flash-lite",
-  "caps": "80 turns / 120 min",
-  "class": "ZERO_GRADED",
-  "source": "actions"
+  "caps": "40 turns / 45 min",
+  "cmp": false,
+  "completed_at": "2026-12-30T06:08:45Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 823,
+  "class": "ZERO_GRADED"
  },
  {
   "task": "solar-witness-test-package",
   "reward": 0.896,
-  "grading": "rubric",
+  "status": "ok (1076 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T09:12:46Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 1076,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "frame-extension-method",
   "reward": 0.36,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "UNATTRIBUTED",
-  "source": "public manifest"
+  "class": "UNATTRIBUTED"
  },
  {
   "task": "fire-solve-convergence",
   "reward": 1.0,
-  "grading": "rubric",
+  "status": "ok (250 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "FULL",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T05:43:39Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 250,
+  "class": "FULL"
  },
  {
   "task": "les-mesh-resolution",
   "reward": 0.134,
-  "grading": "rubric",
+  "status": "ok (578 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "80 turns / 120 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2027-01-01T08:37:12Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 578,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "mv-conveyance-study",
   "reward": 0.129792,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "COVERAGE",
-  "source": "public manifest"
+  "class": "COVERAGE"
  },
  {
   "task": "data-hall-device-takeoff",
   "reward": 0.173913,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "UNATTRIBUTED",
-  "source": "public manifest"
+  "class": "UNATTRIBUTED"
  },
  {
   "task": "division-26-specifications",
   "reward": 0.202513,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "COVERAGE",
-  "source": "public manifest"
+  "class": "COVERAGE"
  },
  {
   "task": "heat-rejection-life-cycle-cost",
   "reward": 0.157143,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "HARD_CONSTRAINT",
-  "source": "public manifest"
+  "class": "HARD_CONSTRAINT"
  },
  {
   "task": "cooling-water-flush-plan",
   "reward": 0.188889,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "HARD_CONSTRAINT",
-  "source": "public manifest"
+  "class": "HARD_CONSTRAINT"
  },
  {
   "task": "wind-diaphragm-shear",
   "reward": 0.114286,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "HARD_CONSTRAINT",
-  "source": "public manifest"
+  "class": "HARD_CONSTRAINT"
  },
  {
   "task": "seismic-diaphragm-shear",
   "reward": 0.242017,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "HARD_CONSTRAINT",
-  "source": "public manifest"
+  "class": "HARD_CONSTRAINT"
  },
  {
   "task": "roof-deck-design",
   "reward": 0.25,
+  "source": "public manifest",
   "grading": "checks",
   "model": "gemini-3.8-flash",
   "caps": "80 turns / 120 min",
-  "class": "HARD_CONSTRAINT",
-  "source": "public manifest"
+  "class": "HARD_CONSTRAINT"
  },
  {
   "task": "fill-compaction-acceptance",
   "reward": 1.0,
-  "grading": "rubric",
+  "status": "ok (654 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "FULL",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T09:13:40Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 654,
+  "class": "FULL"
  },
  {
   "task": "shoring-design-verification",
   "reward": 0.066,
-  "grading": "rubric",
+  "status": "ok (638 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T08:43:08Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 638,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "emergency-spillway-check",
   "reward": 0.27,
-  "grading": "rubric",
+  "status": "ok (246 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T09:53:51Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 246,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "pre-application-capacity-response",
-  "reward": 0.0,
-  "grading": "rubric",
+  "reward": 1.0,
+  "status": "ok (658 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "80 turns / 120 min",
-  "class": "UNGRADED_JUDGE_QUOTA",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2027-01-02T08:54:30Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 658,
+  "class": "FULL"
  },
  {
   "task": "permission-to-operate-memo",
   "reward": 0.068,
-  "grading": "rubric",
+  "status": "ok (338 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T09:23:00Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 338,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "backfeed-energization-reply",
   "reward": 0.131,
-  "grading": "rubric",
+  "status": "ok (279 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T11:19:21Z",
+  "source": "actions",
+  "grading": "rubric",
+  "seconds": 279,
+  "class": "PARTIAL_JUDGED"
  },
  {
   "task": "lv-cable-sizing",
   "reward": 0.034,
-  "grading": "checks-judge",
+  "status": "ok (1088 s)",
   "model": "gemini-3.5-flash-lite",
   "caps": "40 turns / 45 min",
-  "class": "PARTIAL_JUDGED",
-  "source": "actions"
+  "cmp": false,
+  "completed_at": "2026-12-30T08:37:50Z",
+  "source": "actions",
+  "grading": "checks-judge",
+  "seconds": 1088,
+  "class": "PARTIAL_JUDGED"
  }
 ]

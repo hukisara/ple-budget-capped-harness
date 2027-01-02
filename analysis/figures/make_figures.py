@@ -51,7 +51,7 @@ def fig2():
     by = {}
     for r in sub:
         by.setdefault(r["task"], {})[r["cfg"]] = r
-    fig, ax = plt.subplots(figsize=(8.6, 5.6))
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(14.6, 5.8), gridspec_kw={"width_ratios": [1.45, 1]})
     for t, d in by.items():
         if "base" in d and "v2" in d:
             ax.annotate("", xy=(float(d["v2"]["est_yen"]), float(d["v2"]["score"])), xytext=(float(d["base"]["est_yen"]), float(d["base"]["score"])),
@@ -75,8 +75,19 @@ def fig2():
     ax.set_ylabel("Task score (0-1, kit grader)")
     ax.set_ylim(-0.03, 1.05); ax.grid(alpha=0.25, which="both"); ax.legend(loc="center right", fontsize=9, frameon=True)
     ax.text(float(by["data-center-site-model"]["v2"]["est_yen"]) * 1.02, 0.94, "full score in both arms", fontsize=9, color="#333333")
-    ax.set_title("Figure 2. About a third of the cost, score parity not shown: 12 paired tasks, gemini-3.8-flash" + NL +
+    ax.set_title("Figure 2a. About a third of the cost, score parity not shown: 12 paired tasks, gemini-3.8-flash" + NL +
                  "mean 0.254 -> 0.249 (-0.020 with rerun means); cost -68%; arrows run baseline -> v2", loc="left", fontsize=11)
+    # 2b: all 29 tasks, score against wall-clock (tokens were not kept for the 17 later tasks)
+    d29 = json.load(open(os.path.join(res, "dev29_2027-01-02.json"), encoding="utf-8"))
+    secs = {t: float(d["v2"]["seconds"]) for t, d in by.items()}
+    for model, marker, col, lab in (("gemini-3.8-flash", "s", OI["v2"], "gemini-3.8-flash, local, n=12"),
+                                    ("gemini-3.5-flash-lite", "o", OI["v3"], "gemini-3.5-flash-lite, free tier, n=17")):
+        pts = [(secs[r["task"]] if model == "gemini-3.8-flash" else r["seconds"], r["reward"]) for r in d29 if r["model"] == model]
+        ax2.scatter([x for x, _ in pts], [y for _, y in pts], s=45, marker=marker, color=col, label=lab)
+    ax2.set_xscale("log"); ax2.set_xlabel("Wall-clock per task (s, log scale)"); ax2.set_ylim(-0.03, 1.05)
+    ax2.grid(alpha=0.25, which="both"); ax2.legend(loc="center", fontsize=8.5)
+    ax2.set_title("Figure 2b. All 29 dev tasks: score against run time" + NL +
+                  "environments and caps differ between the two groups", loc="left", fontsize=11)
     fig.text(0.01, 0.005, "Cost: tokens x gemini-3.5-flash list price (stand-in); billed total was about 1.16x the estimate. Judge: none (checks-graded tasks).",
              fontsize=7.5, color="#444444")
     fig.tight_layout(rect=(0, 0.02, 1, 1))
